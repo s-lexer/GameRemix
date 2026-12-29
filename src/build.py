@@ -28,7 +28,7 @@ cmd.append('/resource:%s,delta_1061' % os.path.join(pay, 'patch', 'exe1061.bin')
 if from_release:
     import json
     import re
-    release_version = '1.0.41'   # the newest release whose binary resources are pinned in tools/bootstrap_release_assets.py
+    release_version = '1.0.42'   # the newest release whose binary resources are pinned in tools/bootstrap_release_assets.py
     bootstrap = os.path.join(root, 'tools', 'bootstrap_release_assets.py')
     result = subprocess.run([sys.executable, bootstrap, '--version', release_version], cwd=root)
     if result.returncode != 0:

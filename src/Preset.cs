@@ -98,6 +98,7 @@ namespace DDFixTool
         {
             if (!HasGame) throw new InvalidOperationException(U.R("Игра не найдена.", "Game not found."));
             if (k < 0 || k >= PresetData.Length) throw new ArgumentOutOfRangeException("k");
+            if (ExeOld) PatchExe();   // quick setup on the Russian 1.0.0.61: 1.0.0.62 first, then everything else on top
             int[] d = (int[])PresetData[k].Clone(); List<string> skipped = new List<string>(); if (!cnc) plan = null;
             if (plan != null) { d[0] = plan.Game.Width; d[1] = plan.Game.Height; d[4] = plan.Game.Height >= 1200 ? 1 : 0; }
             // 1. the originals "Revert all" must bring back - taken BEFORE anything is switched. While cnc-ddraw owns the renderer, the true slashed.cfg is its saved copy.

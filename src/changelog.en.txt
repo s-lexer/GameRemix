@@ -1,4 +1,7 @@
 ﻿# GameRemix change log. Important things only: new games, new features, milestones. Small fixes and corrections are not listed (AGENTS.md, item 13).
+## 1.0.42 - 2026-12-29
+- Quick setup on the Russian 1.0.0.61 installs the 1.0.0.62 patch and every fix on top of it
+
 ## 1.0.41 - 2026-12-29
 - Change log and Korean translation of the new 1.0.40 buttons
 

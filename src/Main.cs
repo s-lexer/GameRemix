@@ -15,7 +15,7 @@ namespace DDFixTool
 {
     static class App
     {
-        public const string Name = "GameRemix - By Lex", Version = "1.0.41";
+        public const string Name = "GameRemix - By Lex", Version = "1.0.42";
         public const string UpdateUrl = "https://gameremix.pro/dl/latest.txt";   // one line: "<version>|<download url>|<sha256>"
         public const string Mail = "5@1221.by";
         public static Image Icon(string id) { using (MemoryStream ms = new MemoryStream(Core.ResBytes("icon_" + id))) return new Bitmap(Image.FromStream(ms)); }   // game icons ship inside the program, so they show even when the game is not installed
@@ -368,7 +368,7 @@ namespace DDFixTool
             bLnk = new Btn(); bLnk.Under = Th.Surf; bLnk.Pt = 9f; bLnk.Text = "⧉  " + U.R("Создать ярлык со всеми фиксами", "Create shortcut with all fixes"); bLnk.SetBounds(bPlay.Left - 10 - 250, 14, 250, 38); bLnk.Click += delegate { CreateShortcut(); };
             c.Controls.Add(bPlay); c.Controls.Add(bLnk);
             bQuick = new Btn(); bQuick.Accent = true; bQuick.Under = Th.Surf; bQuick.Pt = 10f; bQuick.Text = "\u2726  " + U.R("Быстрая настройка", "Quick setup"); bQuick.SetBounds(bLnk.Left - 10 - 190, 14, 190, 38);
-            bQuick.Click += delegate { tip.Hide(); WizResult wr = null; Dlg(delegate { WizardForm f = new WizardForm(core); f.FormClosed += delegate { wr = f.R; }; return f; }); if (wr != null && wr.Done) WizardApply(wr); };
+            bQuick.Click += delegate { tip.Hide(); if (core.ExeOld) { bool ok = false; Guard(delegate { core.PatchExe(); ok = true; }); if (!ok) return; DefaultFixes(); RefreshState(); } WizResult wr = null;  /* 1.0.0.61 is patched first, so the wizard sees every fix as available */ Dlg(delegate { WizardForm f = new WizardForm(core); f.FormClosed += delegate { wr = f.R; }; return f; }); if (wr != null && wr.Done) WizardApply(wr); };
             c.Controls.Add(bQuick);
             lPath = Head(c, U.R("Патчи и фиксы", "Patches & fixes"), "", 330); lPath.Cursor = Cursors.Hand; lPath.Click += delegate { ChooseFolder(); };
             lPath.SetBounds(14, 58, c.Width - 28, 18);   // its own line BELOW the button row (the buttons occupy y 14..52 over most of the width)
@@ -519,7 +519,7 @@ namespace DDFixTool
         {
             if (rVoice == null) return;
             bool has = core.HasGame, ok = has && core.ExeSupported;
-            SetRow(rVoice, sVoice, has, ok && core.VoiceOn); if (has && core.VoiceMixed) { rVoice.Status = U.R("частично", "partial"); rVoice.StatusColor = Th.Amber; rVoice.Desc = U.R("Файлы озвучки в смешанном состоянии: включите и выключите заново", "Voice files are in a mixed state: switch it on and off again"); } else rVoice.Desc = U.R("Голос и музыка не пропадают после диалога", "Voice and music no longer drop after a dialogue");
+            SetRow(rVoice, sVoice, has, ok && core.VoiceOn); if (has && core.VoiceMixed && !core.ExeOld) { rVoice.Status = U.R("частично", "partial"); rVoice.StatusColor = Th.Amber; rVoice.Desc = U.R("Файлы озвучки в смешанном состоянии: включите и выключите заново", "Voice files are in a mixed state: switch it on and off again"); } else rVoice.Desc = U.R("Голос и музыка не пропадают после диалога", "Voice and music no longer drop after a dialogue");
             if (has && !ok && !core.VoiceMixed) { rVoice.Enabled = sVoice.Enabled = false; rVoice.Status = U.R("недоступно", "unavailable"); } else if (has && !ok) { rVoice.Enabled = sVoice.Enabled = true; }   // an unsupported exe: only switching OFF (taking our DLLs out) is possible
             { string ks = has ? core.KoreanState() : "n/a", kw = has ? core.KoreanWhyNot() : null; bool kav = has && ok && (kw == null); SetRow(rKo, sKo, kav || ks == "on" || ks == "mixed", ks == "on"); if (ks == "mixed") { rKo.Status = U.R("частично", "partial"); rKo.StatusColor = Th.Amber; } else if (!kav && ks != "on") rKo.Status = U.R("недоступно", "unavailable"); bool ruKo = has && core.GameRussian && ks == "off"; if (ruKo) rKo.Desc = U.R("Только для английской версии игры", "Only for the English version of the game"); else rKo.Desc = (kw != null && ks == "off") ? U.R("Нужны оригинальные файлы английской версии", "Needs the original files of the English version") : U.R("Тексты и диалоги на корейском, шрифт хангыль", "Korean texts and dialogues, Hangul font"); rKo.Invalidate(); }
             rVoice.Invalidate(); SetRow(rDusk, sDusk, ok, ok && core.DuskOn); SetRow(rDgv, sDgv, has, has && core.Dgv); SetRow(rCnc, sCnc, has, has && core.Cnc); SetRow(rSmooth, sSmooth, has, has && core.Launcher); SetRow(rBone, sBone, has, has && core.Bone);
@@ -599,7 +599,7 @@ namespace DDFixTool
         {
             if (MessageBox.Show(this, U.R("Обновить div.exe с 1.0.0.61 до 1.0.0.62?\r\nКопия старого файла сохранится, «Откатить всё» вернёт её.", "Update div.exe from 1.0.0.61 to 1.0.0.62?\r\nThe old file is kept, Revert all brings it back."), App.Name, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
             bool done = false; Guard(delegate { core.PatchExe(); done = true; });
-            if (done) { DefaultFixes(); BuildAll(); }
+            if (done) { DefaultFixes(); RefreshState(); }
         }
 
         void ImportArchives()
