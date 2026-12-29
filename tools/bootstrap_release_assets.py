@@ -27,6 +27,11 @@ RELEASES = {
         "url": "https://gameremix.pro/dl/GameRemix-1.0.39.exe",
         "resources": 106,
     },
+    "1.0.41": {
+        "sha256": "568e8c16beb6c005b72e74fac20054937c2b227d211064d4a62ffb167b63e548",
+        "url": "https://gameremix.pro/dl/GameRemix-1.0.41.exe",
+        "resources": 122,
+    },
 }
 
 

@@ -34,5 +34,5 @@ jobs:
           # Reflection-only inspection is supported by Windows PowerShell 5.1 (.NET Framework),
           # but not by GitHub's default PowerShell 7 (.NET runtime).
           $count = & "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -Command '[Reflection.Assembly]::ReflectionOnlyLoadFrom((Resolve-Path "dist/build/GameRemix-rebuilt-from-release.exe").Path).GetManifestResourceNames().Length'
-          if ($LASTEXITCODE -ne 0 -or ("$count".Trim()) -ne '106') { throw "Expected 106 embedded resources, found $count" }
+          if ($LASTEXITCODE -ne 0 -or ("$count".Trim()) -ne '122') { throw "Expected 122 embedded resources, found $count" }
           Get-FileHash $file -Algorithm SHA256
