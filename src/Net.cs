@@ -68,7 +68,9 @@ namespace DDFixTool
 
         // Downloads exactly `expected` bytes into `part`, continuing a partial file left by an earlier attempt. On a dropped connection the partial file STAYS (the next call resumes it)
         // and an exception is thrown; the caller checks the hash of the finished file. Retries a few times while each attempt makes progress.
-        public static void DownloadResume(string url, string part, long expected, Func<bool> cancelled, Action<long, long> progress)
+        public static void DownloadResume(string url, string part, long expected, Func<bool> cancelled, Action<long, long> progress) { DownloadResume(url, part, expected, cancelled, progress, false); }
+        // watch: give up with SlowDownloadEx (the partial file stays) when a whole time window stays below Sources.MinSpeed
+        public static void DownloadResume(string url, string part, long expected, Func<bool> cancelled, Action<long, long> progress, bool watch)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(part));
             Exception last = null; long prev = -1;
@@ -96,17 +98,24 @@ namespace DDFixTool
                         using (Stream s = rs.GetResponseStream())
                         {
                             byte[] buf = new byte[65536]; long total = from; int n;
+                            System.Diagnostics.Stopwatch sw = System.Diagnostics.Stopwatch.StartNew(); long mark = from;
                             while ((n = s.Read(buf, 0, buf.Length)) > 0)
                             {
                                 if (cancelled != null && cancelled()) throw new CancelledEx();
                                 total += n; if (total > expected) throw new WebException(U.R("Файл больше ожидаемого, загрузка отклонена.", "The file is larger than expected, download rejected."));
                                 fs.Write(buf, 0, n); if (progress != null) progress(total, expected);
+                                if (watch && total < expected && sw.Elapsed.TotalSeconds >= Sources.WindowSec)
+                                {
+                                    double speed = (total - mark) / sw.Elapsed.TotalSeconds; if (speed < Sources.MinSpeed) throw new SlowDownloadEx(speed);
+                                    mark = total; sw.Reset(); sw.Start();
+                                }
                             }
                             fs.Flush();
                         }
                     }
                 }
                 catch (CancelledEx) { throw; }
+                catch (SlowDownloadEx) { throw; }
                 catch (Exception ex) { last = ex; }
             }
             long got = File.Exists(part) ? new FileInfo(part).Length : 0;

@@ -15,7 +15,7 @@ namespace DDFixTool
 {
     static class App
     {
-        public const string Name = "GameRemix - By Lex", Version = "1.0.39";
+        public const string Name = "GameRemix - By Lex", Version = "1.0.40";
         public const string UpdateUrl = "https://gameremix.pro/dl/latest.txt";   // one line: "<version>|<download url>|<sha256>"
         public const string Mail = "5@1221.by";
         public static Image Icon(string id) { using (MemoryStream ms = new MemoryStream(Core.ResBytes("icon_" + id))) return new Bitmap(Image.FromStream(ms)); }   // game icons ship inside the program, so they show even when the game is not installed
@@ -229,7 +229,7 @@ namespace DDFixTool
         [DllImport("uxtheme.dll", CharSet = CharSet.Unicode)] static extern int SetWindowTheme(IntPtr h, string app, string ids);
         const int CW = 1020, CH = 700, M = 12, SideW = 204, MainX = M + SideW + 12, MainW = CW - MainX - M, MainH = CH - M * 2;
         Core core; bool busy; string page = "fix"; GameDef game = GameDef.All[0];
-        bool pathUnavailable; string unavailPath = ""; List<string> pendingChoice; List<string> notes = new List<string>(); int cntFix, cntSec, cntTools; Btn bSend, bAssets; bool sendBusy;
+        bool pathUnavailable; string unavailPath = ""; List<string> pendingChoice; List<string> notes = new List<string>(); int cntFix, cntSec, cntTools; Btn bSend, bAssets, bVer; bool sendBusy;
         PickBtn pick; NavItem[] nav = new NavItem[5]; RPanel foot, pop; Btn bSup, bAbout, bFb, bUpd, bNew; Seg segLang, segTheme;
         readonly Dictionary<string, Panel> pages = new Dictionary<string, Panel>(); TipForm tip = new TipForm();
         Image gameIcon = App.Icon("dd"); Field reqBox; string newVer, newUrl, updText = ""; UpdateInfo upd; bool bootCheck = true; Btn bBadge; System.Windows.Forms.Timer updTimer; bool updBusy;
@@ -267,7 +267,7 @@ namespace DDFixTool
             };
         }
 
-        public void ShotPage(string w) { if (w == "picker") TogglePicker(); else if (w == "gfxstep2") { GoPage("gfx"); GfxStep2(true); } else GoPage(w); Application.DoEvents(); }
+        public void ShotPage(string w) { if (w == "picker") TogglePicker(); else if (w == "toolsend") { GoPage("tools"); Application.DoEvents(); foreach (Control x in Card(pages["tools"]).Controls) { Panel sc = x as Panel; if (sc != null && sc.AutoScroll) sc.AutoScrollPosition = new Point(0, 10000); } } else if (w == "gfxstep2") { GoPage("gfx"); GfxStep2(true); } else GoPage(w); Application.DoEvents(); }
         Core NewCore(string p) { Core c = new Core(p); c.Log = Log; c.Warn = delegate(string m) { notes.Add(m); }; return c; }
         void FlushNotes() { if (notes.Count == 0) return; string m = string.Join("\r\n\r\n", notes.ToArray()); notes.Clear(); MessageBox.Show(this, m, L.T("warnTitle"), MessageBoxButtons.OK, MessageBoxIcon.Warning); }
         // open a window inside protection: a failure while building it is reported, never crashes the program
@@ -337,13 +337,14 @@ namespace DDFixTool
             card.Controls.Add(t); card.Controls.Add(s); return s;
         }
         // lay rows/sections out on the card list grid; rows are always 44 high, sections 22, gap 5
-        void Lay(RPanel card, int top, params Control[] items)
+        void Lay(Control card, int top, params Control[] items) { Lay(card, top, card.Width - 28, items); }
+        void Lay(Control card, int top, int width, params Control[] items)
         {
             int y = top; bool first = true;
             foreach (Control c in items)
             {
                 if (c is SecHead && !first) y += 4;
-                c.SetBounds(14, y, card.Width - 28, c is SecHead ? 22 : RowCtl.H); card.Controls.Add(c); y += c.Height + 5; first = false;
+                c.SetBounds(14, y, width, c is SecHead ? 22 : RowCtl.H); card.Controls.Add(c); y += c.Height + 5; first = false;
             }
         }
         RowCtl Row(string glyph, Color gc, string title, string desc, Control ctl)
@@ -393,7 +394,7 @@ namespace DDFixTool
             rAssets = Row("\u2726", Amb, U.R("Улучшенная графика", "Enhanced graphics"), U.R("Готовые наборы: чистые спрайты и интерфейс", "Ready sets: clean sprites and interface"), bAssets);
             rGfx.HelpClick = Help.Click(this, "gfx_render"); rFonts.HelpClick = Help.Click(this, "gfx_fonts"); rAssets.HelpClick = Help.Click(this, "gfx_pic");
             rSmooth = Row("\u21AF", Amb, U.R("Плавная работа", "Smooth play"), U.R("Один поток и флаги совместимости, без лагов", "Single core and compatibility flags, no stutter"), sSmooth);
-            Btn bVer = Act(U.R("Подробнее", "Details"), delegate { Dlg(delegate { return new VersionForm(core); }); });
+            bVer = Act(U.R("Подробнее", "Details"), delegate { if (core.ExeOld) PatchGame(); else Dlg(delegate { return new VersionForm(core); }); });
             rVer = Row("⚑", Amb, U.R("Версия игры", "Game version"), "", bVer);
             bool voiceRow = !core.HasGame || core.VoiceUseful || core.VoicePatched || core.OurDllAny;   // a game without dialogue voices (the English version) has nothing to fix here: the row is hidden (owner 08.11.2026)
             cntFix = new RowCtl[] { rVoice, rDusk, rDgv, rCnc, rFonts, rSmooth }.Length - (voiceRow ? 0 : 1);   // the fixes of this page (the version row and the quality window are not fixes)
@@ -456,7 +457,14 @@ namespace DDFixTool
             Tool(l, "▣", U.R("Папки игры", "Game folders"), U.R("Открыть папку игры в проводнике", "Open the game folder in Explorer"), delegate { Start("explorer.exe", QuoteArg(core.Dir), null); }, has, out r); r.Status = "";
             Btn bk = Act(U.R("Создать", "Create"), delegate { BackupSaves(); }); rSaves = Row("⎘", Th.Muted, U.R("Копия сохранений", "Back up saves"), U.R("Копирует savegames в папку с датой", "Copies savegames to a dated folder"), bk); l.Add(rSaves);
             cntTools = toolRows.Count + 1;   // + the saves backup row
-            Lay(c, 66, l.ToArray());
+            l.Add(new SecHead(U.R("Скачивание наборов", "Downloading the sets")));
+            Seg src = new Seg(); src.Under = Th.Inset; src.Items = new string[] { U.R("Авто", "Auto"), U.R("Сайт", "Site"), "GitHub" }; src.Size = new Size(180, 28); src.Selected = Sources.Choice; src.Changed += delegate { Sources.Choice = src.Selected; };
+            l.Add(Row("\u21C4", Th.Muted, U.R("Источник", "Source"), U.R("Авто: другой, если медленно", "Auto: switches when slow"), src));
+            l.Add(Row("\u2913", Th.Muted, U.R("Архивы вручную", "Manual archives"), U.R("Скачать браузером", "Get them with a browser"), Act(U.R("Открыть", "Open"), delegate { if (!U.Open(Sources.ArchivesUrl)) U.Open(Sources.ArchivesMirrorUrl); })));
+            l.Add(Row("\u2912", Th.Muted, U.R("Установить из архива", "Install from archive"), U.R("Без сервера", "No server needed"), Act(U.R("Выбрать", "Choose"), delegate { ImportArchives(); })));
+            // the list is longer than the card: it scrolls
+            Panel sc = new Panel(); sc.SetBounds(1, 66, c.Width - 2, c.Height - 66 - 10); sc.BackColor = Th.Surf; sc.AutoScroll = true; Dark.Scroll(sc); c.Controls.Add(sc);
+            Lay(sc, 0, sc.Width - 26 - SystemInformation.VerticalScrollBarWidth, l.ToArray());
             return p;
         }
 
@@ -525,14 +533,16 @@ namespace DDFixTool
               rAssets.Desc = nm.Length > 0 ? U.R("Применён набор: ", "Applied set: ") + nm : U.R("Готовые наборы: чистые спрайты и интерфейс", "Ready sets: clean sprites and interface");
               rAssets.Status = !has ? U.R("недоступно", "unavailable") : (at.StartsWith("ok:") ? U.R("включено", "on") : (at.StartsWith("partial:") ? U.R("не завершено", "unfinished") : (at.StartsWith("changed:") ? U.R("изменено", "changed") : U.R("оригинал", "original"))));
               rAssets.StatusColor = at.StartsWith("ok:") ? Th.Green : (at.Length > 0 ? Th.Amber : Th.Faint); rAssets.Invalidate(); }
+            bool old = has && core.ExeOld; bVer.Text = old ? U.R("Обновить", "Update") : U.R("Подробнее", "Details"); bVer.Accent = old; bVer.Invalidate();
             rVer.Enabled = rVer.Ctl.Enabled = has;
             rVer.Desc = !has ? "" : (ok ? U.R("Найден div.exe " + core.ExeFileVersion + " — все фиксы подходят", "Found div.exe " + core.ExeFileVersion + " — every fix fits") : U.R("div.exe " + core.ExeVersionText + " — фиксы рассчитаны на 1.0.0.62", "div.exe " + core.ExeVersionText + " — fixes are made for 1.0.0.62"));
             rVer.Status = !has ? "" : (ok ? U.R("подходит", "fits") : U.R("не подходит", "does not fit")); rVer.StatusColor = ok ? Th.Green : Th.Red; rVer.Invalidate();
+            if (old) { rVer.Desc = U.R("div.exe 1.0.0.61 — поставьте патч 1.0.0.62", "div.exe 1.0.0.61 — install the 1.0.0.62 patch"); rVer.Status = U.R("старая", "old"); rVer.StatusColor = Th.Amber; rVer.Invalidate(); }
             PlayState(); bLnk.Enabled = has; bQuick.Enabled = has; bRevert.Enabled = has;
             for (int i = 0; i < toolRows.Count; i++) { bool en = toolEn[i](); toolRows[i].Enabled = en; toolRows[i].Ctl.Enabled = en; toolRows[i].Invalidate(); }
             rSaves.Enabled = rSaves.Ctl.Enabled = has && Directory.Exists(core.P("savegames"));
             string sub = pathUnavailable && !has ? U.R("Папка недоступна: " + unavailPath + " — подключите диск или нажмите и выберите другую", "Folder not available: " + unavailPath + " — plug the drive in or click to pick another")
-                : (!has ? U.R("Игра есть в базе, на этом ПК не найдена — нажмите и укажите папку", "The game is in the base but not found on this PC — click and pick its folder") : (!ok ? U.R("версия не поддерживается (нужна 1.0.0.62)", "unsupported version (1.0.0.62 needed)")
+                : (!has ? U.R("Игра есть в базе, на этом ПК не найдена — нажмите и укажите папку", "The game is in the base but not found on this PC — click and pick its folder") : (!ok ? (old ? U.R("Версия 1.0.0.61: нажмите «Обновить» в строке «Версия игры»", "Version 1.0.0.61: press Update in the Game version row") : U.R("версия не поддерживается (нужна 1.0.0.62)", "unsupported version (1.0.0.62 needed)"))
                 : (setsOffline ? U.R("Сервер наборов недоступен — обновления не проверены. Играть можно.", "The sets server is not available — updates were not checked. You can play.") : "")));
             lPath.Text = sub; lPath.ForeColor = has && ok ? (setsOffline ? Th.Amber : Th.Muted) : (has ? Th.Red : Th.Amber);
             lLnk.Text = has ? (core.ShortcutExists ? U.R("Ярлык «с фиксами» есть на рабочем столе. «Играть» и ярлык запускают игру со всеми включёнными фиксами.", "The \"with fixes\" desktop shortcut exists. Play and the shortcut start the game with every enabled fix.") : U.R("Ярлыка «с фиксами» ещё нет. «Играть» запускает игру со всеми включёнными фиксами.", "No \"with fixes\" shortcut yet. Play starts the game with every enabled fix.")) : "";
@@ -583,6 +593,28 @@ namespace DDFixTool
             string err = WorkForm.Run(this, U.R("Копия сохранений", "Saves backup"), U.R("Копирую сохранения…", "Copying the saves…"), false, delegate(WorkForm w) { d = c.BackupSaves(); });
             if (err == null) MessageBox.Show(this, U.R("Копия сохранений готова:\r\n", "Saves backed up to:\r\n") + d, App.Name, MessageBoxButtons.OK, MessageBoxIcon.Information);
             else if (err.Length > 0) { Log(L.T("errTitle") + ": " + err); MessageBox.Show(this, err, L.T("errTitle"), MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+        }
+
+        void PatchGame()
+        {
+            if (MessageBox.Show(this, U.R("Обновить div.exe с 1.0.0.61 до 1.0.0.62?\r\nКопия старого файла сохранится, «Откатить всё» вернёт её.", "Update div.exe from 1.0.0.61 to 1.0.0.62?\r\nThe old file is kept, Revert all brings it back."), App.Name, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            bool done = false; Guard(delegate { core.PatchExe(); done = true; });
+            if (done) { DefaultFixes(); BuildAll(); }
+        }
+
+        void ImportArchives()
+        {
+            if (!core.HasGame) { MessageBox.Show(this, U.R("Сначала укажите папку игры.", "Pick the game folder first."), App.Name); return; }
+            string[] zips;
+            using (OpenFileDialog d = new OpenFileDialog()) { d.Filter = "ZIP|*.zip"; d.Multiselect = true; d.Title = U.R("Архивы наборов GameRemix", "GameRemix set archives"); if (d.ShowDialog(this) != DialogResult.OK) return; zips = d.FileNames; }
+            int n = 0; Core c = core;
+            string err = WorkForm.Run(this, U.R("Установка из архива", "Install from archive"), U.R("Проверяю файлы…", "Checking the files…"), true, delegate(WorkForm w)
+            { string note; n = c.Assets.Import(zips, c.Assets.LoadCatalog(out note), delegate(string t, long x, long y) { w.Report(t, x, y); }, delegate { return w.Cancelled; }); });
+            if (err != null) { if (err.Length > 0) { Log(L.T("errTitle") + ": " + err); MessageBox.Show(this, err, L.T("errTitle"), MessageBoxButtons.OK, MessageBoxIcon.Warning); } return; }
+            Log("assets: imported files from archives: " + n);
+            MessageBox.Show(this, n > 0 ? U.R("Принято файлов: " + n + ". Теперь примените набор на странице «Графика» — скачивать их уже не нужно.", "Files accepted: " + n + ". Now apply the set on the Graphics page — they will not be downloaded again.")
+                : U.R("В этих архивах нет файлов наборов, подходящих к этой версии программы.", "These archives hold no set files that fit this program version."), App.Name, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            gfxMan = null;
         }
 
         void RevertAll()
@@ -868,7 +900,7 @@ namespace DDFixTool
         }
         static int TextFitAll(string outp, string game)
         {
-            TextFit.Probe = true; StringBuilder err = new StringBuilder(); string[] pages = { "fix", "gfx", "gfxstep2", "sec", "tools", "req", "picker" };
+            TextFit.Probe = true; StringBuilder err = new StringBuilder(); string[] pages = { "fix", "gfx", "gfxstep2", "sec", "tools", "toolsend", "req", "picker" };
             foreach (int mode in new int[] { 0, 1, 2 })   // RU, EN, KO
             {
                 L.Ru = mode == 0; L.Ko = mode == 2; string lg = mode == 0 ? "RU" : (mode == 1 ? "EN" : "KO");
@@ -974,7 +1006,7 @@ namespace DDFixTool
                 t.ShowFor(f, f, new Rectangle(20, 20, 18, 18), "Закат и рассвет", "Плавная смена дня и ночи без скачков."); t.Location = f.PointToScreen(new Point(20, 50)); Application.DoEvents();
                 Bitmap bt = new Bitmap(t.Width, t.Height); t.DrawToBitmap(bt, new Rectangle(0, 0, t.Width, t.Height)); bt.Save(outp); return 0;
             }
-            else if (Array.IndexOf(new string[] { "fix", "gfx", "gfxstep2", "sec", "tools", "req", "picker" }, what) >= 0) { MainForm mf = new MainForm(game); f = mf; f.StartPosition = FormStartPosition.Manual; f.Location = new Point(40, 40); f.TopMost = true; f.Show(); f.Activate(); mf.ShotPage(what); }
+            else if (Array.IndexOf(new string[] { "fix", "gfx", "gfxstep2", "sec", "tools", "toolsend", "req", "picker" }, what) >= 0) { MainForm mf = new MainForm(game); f = mf; f.StartPosition = FormStartPosition.Manual; f.Location = new Point(40, 40); f.TopMost = true; f.Show(); f.Activate(); mf.ShotPage(what); }
             else return Fail(outp, "unknown screen: " + what);
             f.StartPosition = FormStartPosition.Manual; f.Location = new Point(40, 40); f.TopMost = true; f.Show(); f.Activate();
             for (int i = 0; i < 8; i++) { Application.DoEvents(); System.Threading.Thread.Sleep(100); }

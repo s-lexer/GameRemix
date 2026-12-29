@@ -935,7 +935,8 @@ namespace DDFixTool
                 string note; List<AssetManifest> l = a.LoadCatalog(out note); if (note.Length > 0) sb.AppendLine("WARN " + note);
                 foreach (AssetManifest m in l) sb.AppendLine("ASSET id=" + m.Id + " version=" + m.Version + " kind=" + m.Kind + " files=" + m.Files.Count + " download=" + m.Download + " installed=" + m.Installed + " name=" + m.Name);
             }
-            else if (act == "apply") a.Apply(a.FetchManifest(id), quiet, null);
+            else if (act == "apply") { string n3; AssetManifest am = a.LoadCatalog(out n3).Find(delegate(AssetManifest x) { return x.Id == id; }); a.Apply(am ?? a.FetchManifest(id), quiet, null); }   // the list falls back to the saved / built-in one
+            else if (act == "import") { string n4; sb.AppendLine("IMPORTED " + a.Import(new string[] { id }, a.LoadCatalog(out n4), null, null)); }
             else if (act == "revert") a.Revert(id, quiet, null);
             // status after every action: the hashes decide what is installed
             List<string> act2 = new List<string>(); foreach (AssetRec r in a.ActiveRecs()) act2.Add(r.Id + (r.State == "applied" ? "" : "(" + r.State + ")"));
@@ -953,7 +954,7 @@ namespace DDFixTool
         // Strict: a missing value, a value other than on/off, an unknown flag -> message + exit code 2 (flags) / 3 (game running) / 4 (no rights); nothing is changed then.
         static int Cli(string[] a)
         {
-            bool sync = false; string dir = null, cnc = null, voice = null, dusk = null, shortcut = null, set = null, bone = null, launcher = null, fps = null, fps80 = null, korean = null, defs = null, dgv = null, font = null, log = null, preset = null, wrapper = "cnc", scale = null, monitor = null, gfxImage = null, gfxSkin = null; bool bak = false, status = false, revertAll = false; string assetsAct = null, assetsId = null, gfxAct = null, gfxArg = null;
+            bool sync = false; string dir = null, cnc = null, voice = null, dusk = null, shortcut = null, set = null, bone = null, launcher = null, fps = null, fps80 = null, korean = null, defs = null, dgv = null, font = null, log = null, preset = null, wrapper = "cnc", scale = null, monitor = null, gfxImage = null, gfxSkin = null; bool bak = false, status = false, revertAll = false, patchExe = false; string assetsAct = null, assetsId = null, gfxAct = null, gfxArg = null;
             List<string> errs = new List<string>(), warns = new List<string>();
             for (int i = 0; i < a.Length; i++)
             {
@@ -962,12 +963,13 @@ namespace DDFixTool
                 if (f == "--status") { status = true; continue; }
                 if (f == "--sync") { sync = true; continue; }   // what the program does at start-up: embedded files refreshed, div.exe rebuilt to the current tables (src/Install.cs)
                 if (f == "--revert-all") { revertAll = true; continue; }
+                if (f == "--patch-exe") { patchExe = true; continue; }   // 1.0.0.61 -> 1.0.0.62 (src/ExePatch.cs)
                 if (f == "--assets")   // --assets list | status | apply <id> | revert <id>
                 {
                     if (i + 1 >= a.Length || a[i + 1].StartsWith("--")) { errs.Add("ERROR missing value for --assets"); continue; }
                     assetsAct = a[++i];
-                    if (assetsAct == "apply" || assetsAct == "revert") { if (i + 1 >= a.Length || a[i + 1].StartsWith("--")) errs.Add("ERROR --assets " + assetsAct + " needs a set id"); else assetsId = a[++i]; }
-                    else if (assetsAct != "list" && assetsAct != "status") errs.Add("ERROR --assets must be list, status, apply <id> or revert <id>, got: " + assetsAct);
+                    if (assetsAct == "apply" || assetsAct == "revert" || assetsAct == "import") { if (i + 1 >= a.Length || a[i + 1].StartsWith("--")) errs.Add("ERROR --assets " + assetsAct + " needs a set id"); else assetsId = a[++i]; }
+                    else if (assetsAct != "list" && assetsAct != "status") errs.Add("ERROR --assets must be list, status, apply <id>, revert <id> or import <zip>, got: " + assetsAct);
                     continue;
                 }
                 if (f == "--gfx")   // --gfx list | status | revert | apply slot=value,...   (slots/fixes: games/<id>/gfx/gfx.txt)
@@ -1008,11 +1010,12 @@ namespace DDFixTool
             {
                 Core c = new Core(dir); c.Log = delegate(string s) { sb.AppendLine(s); }; c.Warn = delegate(string s) { sb.AppendLine("WARN " + s); };
                 if (!c.HasGame) throw new Exception(L.T("stNoGame"));
-                bool change = korean != null || (assetsAct == "apply" || assetsAct == "revert") || gfxAct == "apply" || gfxAct == "revert" || (gfxImage != null && gfxImage != "none") || (gfxSkin != null && gfxSkin != "none") || set != null || fps != null || fps80 != null || defs != null || voice != null || dusk != null || shortcut != null || bone != null || launcher != null || dgv != null || cnc != null || font != null || bak || preset != null || revertAll || scale != null || sync;
+                bool change = patchExe || korean != null || (assetsAct == "apply" || assetsAct == "revert") || gfxAct == "apply" || gfxAct == "revert" || (gfxImage != null && gfxImage != "none") || (gfxSkin != null && gfxSkin != "none") || set != null || fps != null || fps80 != null || defs != null || voice != null || dusk != null || shortcut != null || bone != null || launcher != null || dgv != null || cnc != null || font != null || bak || preset != null || revertAll || scale != null || sync;
                 if (change && Core.GameRunning()) { sb.AppendLine("ERROR " + L.T("running")); rc = 3; }
                 else if (change && !Core.IsAdmin() && !c.Writable()) { sb.AppendLine("ERROR " + L.T("needAdmin").Split('\r')[0]); rc = 4; }
                 else
                 {
+                    if (patchExe) c.PatchExe();
                     if (sync) c.StartupSync();
                     if (revertAll) { List<string> fl = c.RevertAll(); foreach (string x in fl) sb.AppendLine("REVERT-FAILED " + x); if (fl.Count > 0) rc = 1; }
                     ScalePlan plan = null; bool scaleInPreset = scale != null && preset != null && wrapper == "cnc";

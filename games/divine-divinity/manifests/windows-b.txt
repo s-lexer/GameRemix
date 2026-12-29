@@ -1,0 +1,18 @@
+OGF-ASSET-SET 1
+# built 2026-11-08 21:59 by shared/assets/build_asset_set.py
+id=windows-b
+alt=https://github.com/s-lexer/gameremix-assets/releases/download/windows-b-1.0.2/
+game=divine-divinity
+version=1.0.2
+kind=ui-bag
+name.ru=Крупные окна (на Тёмный металл)
+name.en=Large windows (Dark metal)
+desc.ru=Рюкзак, торговля, характеристики, сортировка
+desc.en=Backpack, trade, stats window, sort button
+layer=2
+preview=inv|previews/inv_bag.jpg|600|350
+size.download=9148933
+size.installed=11453264
+file=dat\flat.cmp|1.0.2/dat/flat.cmp.gz|gzip|44350|102f8f6d3538021b803be8ad47fd80a2faa1f8ff7cd7602bf5e5857b1563402e|340596|7b96e5168749bba73ddf9f860fc10db5f397e91474870f3f79203fcf9ba04f6c|0ff7b7faec195afe0ed1cc886588d5ac0a7f65eaef72546663e9184ac97af0be
+file=static\imagelists\CPackedb.8c|1.0.2/static/imagelists/CPackedb.8c.gz|gzip|9100586|9f6341ffa3ceba9024e561b1f328dcb9d9057db738d228dac3e97ba690a103cb|11075372|d69b7dc2f8df907a905afbde8cc55a2aaef21ae860081269d3c04f81faea3766|0707d7d75cf4ed34af6be82623e6c44ed7ba18bb66fd6fb78ed166949a7fd980,2e04eed10fe89a39d863a417fe43ba4bba152b68a27481d00433f52685ad8a70,9bb4baa8d6e0268c0d8aae2bad003bb93ea0b133b32323e14bf73b8ef4edb4c2
+file=static\imagelists\CPackedi.8c|1.0.2/static/imagelists/CPackedi.8c.gz|gzip|3997|a105f5f27b9038f767aa594068444d680f311dbb2a7a203aaec978b5ba869ae8|37296|0496705fd5b682c991788ca72c65b264069bc1a1ada512394b1d4b1e358a6af3|5e5466da63c8bda6f9af86626ad800ef55f78e6e2e51f52896b975473c335af1,716626bca2a1137685d5b13c6160a98403b04ee3ae9382c05c42738e4c160328,a1e40ec9df69ce25c550374128253bb1fbddb0e479aebdca6f9de54b8b566bf6

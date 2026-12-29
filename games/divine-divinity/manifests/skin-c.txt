@@ -1,0 +1,17 @@
+OGF-ASSET-SET 1
+# built 2026-11-06 03:52 by shared/assets/build_asset_set.py
+id=skin-c
+game=divine-divinity
+version=1.0.1
+alt=https://github.com/s-lexer/gameremix-assets/releases/download/skin-c-1.0.1/
+kind=ui-skin
+name.ru=Интерфейс: Оригинал HD
+name.en=Interface: Original HD
+desc.ru=Тот же вид, но чище и резче
+desc.en=The same look, cleaner and sharper
+layer=1
+preview=inv|previews/inv_C.jpg|600|350
+size.download=9993664
+size.installed=12023531
+file=static\imagelists\CPackedb.8c|1.0.1/static/imagelists/CPackedb.8c.gz|gzip|9989711|25d57a4b961ea64176cb674ab76d7cf9e790d8da1078579c28293f192d427e8b|11986403|b5a688f43678bf60e7f6ea8eb0087eea03d5cc7f91c360fc65043bc6b95787d2|0707d7d75cf4ed34af6be82623e6c44ed7ba18bb66fd6fb78ed166949a7fd980,9bb4baa8d6e0268c0d8aae2bad003bb93ea0b133b32323e14bf73b8ef4edb4c2,e3fb1323dfcedf1110b6577ae1b6dd4fde2d788e2d7cb30b3e7068f28d53eeed
+file=static\imagelists\CPackedi.8c|1.0.1/static/imagelists/CPackedi.8c.gz|gzip|3953|8de8bbbaf6479814c8afffa009debca16c3bbecb38c40b5a0e75119a1b89368e|37128|4c8c324a75b9f29a3e93d8d378be21067dcf1961c7ccc09926295c09c687929f|48d1a778bf4c4284f5f9f0408ce0f33d6892770440d79f62f1b75f4da472ecd1,716626bca2a1137685d5b13c6160a98403b04ee3ae9382c05c42738e4c160328,a1e40ec9df69ce25c550374128253bb1fbddb0e479aebdca6f9de54b8b566bf6

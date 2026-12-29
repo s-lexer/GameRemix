@@ -779,3 +779,13 @@ An Off | On switch. On - one kit: a bigger backpack (422x480 instead of 332x310)
 An Off | On switch. On - rare items in the backpack get a coloured halo under the picture (green, yellow, gold - the colour of the name in the tooltip), and the labels of items on the ground (Alt) are coloured at once. Ordinary items are unchanged.\nExample: a gold sword in the backpack has a golden halo - you will not miss it among the junk.\nWhat changes: a small change to the game itself (div.exe 1.0.0.62, Russian and English version); no files are touched. The item name in tooltips stays as in the original. On by default; Off brings everything back. Changes nothing until you press Apply.	끔 | 켬 스위치입니다. 켜면 가방의 희귀 아이템 이미지 아래에 색상별 후광이 표시됩니다(녹색, 노란색, 금색 - 툴팁의 아이템 이름 색상과 동일). 바닥에 놓인 아이템의 레이블(Alt)에도 즉시 색상이 적용됩니다. 일반 아이템은 변경되지 않습니다.\n예: 가방 속 금색 검에는 금빛 후광이 생겨 다른 잡동사니 사이에서도 쉽게 찾을 수 있습니다.\n변경 사항: 게임 자체에 작은 변경을 적용합니다(div.exe 1.0.0.62, 러시아어판 및 영어판). 다른 파일은 건드리지 않습니다. 툴팁의 아이템 이름은 원본 그대로 유지됩니다. 기본적으로 켜져 있으며, 끄면 모두 복원됩니다. 적용 버튼을 누르기 전에는 변경되지 않습니다.
 Only for the English version of the game	영어판 게임에서만 사용할 수 있습니다
 Needs the original files of the English version	영어판 게임의 원본 파일이 필요합니다
+old	구버전
+div.exe 1.0.0.61 — install the 1.0.0.62 patch	div.exe 1.0.0.61 — 1.0.0.62 패치를 설치하세요
+Downloading the sets	세트 다운로드
+Source	다운로드 위치
+Site	사이트
+Auto: switches when slow	자동: 느리면 전환
+Manual archives	수동 다운로드
+Get them with a browser	브라우저로 받기
+Install from archive	압축 파일에서 설치
+No server needed	서버 없이

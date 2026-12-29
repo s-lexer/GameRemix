@@ -1,0 +1,18 @@
+OGF-ASSET-SET 1
+# built 2026-11-08 21:59 by shared/assets/build_asset_set.py
+id=windows-e
+alt=https://github.com/s-lexer/gameremix-assets/releases/download/windows-e-1.0.2/
+game=divine-divinity
+version=1.0.2
+kind=ui-bag
+name.ru=Крупные окна (на Перерисованном)
+name.en=Large windows (Redrawn)
+desc.ru=Рюкзак, торговля, характеристики, сортировка
+desc.en=Backpack, trade, stats window, sort button
+layer=2
+preview=inv|previews/inv_bag.jpg|600|350
+size.download=9735966
+size.installed=12509766
+file=dat\flat.cmp|1.0.2/dat/flat.cmp.gz|gzip|44350|102f8f6d3538021b803be8ad47fd80a2faa1f8ff7cd7602bf5e5857b1563402e|340596|7b96e5168749bba73ddf9f860fc10db5f397e91474870f3f79203fcf9ba04f6c|0ff7b7faec195afe0ed1cc886588d5ac0a7f65eaef72546663e9184ac97af0be
+file=static\imagelists\CPackedb.8c|1.0.2/static/imagelists/CPackedb.8c.gz|gzip|9687609|7fcdf6c7edf9ba1f74523f7341b0f8ea788c309a91ecf669122eb6357f4467cd|12131874|634e923939aecdd55176a6b21ad8eb78807f437c118929c2313357de730d01c1|0707d7d75cf4ed34af6be82623e6c44ed7ba18bb66fd6fb78ed166949a7fd980,60ea2f38237b5eee3f300345afc71ebb8cf158cc2b137945b29b52dbdee7aa23,9bb4baa8d6e0268c0d8aae2bad003bb93ea0b133b32323e14bf73b8ef4edb4c2
+file=static\imagelists\CPackedi.8c|1.0.2/static/imagelists/CPackedi.8c.gz|gzip|4007|101f52b2564a8d0790da655a3e02dc16bb1dc27986dac2f965b47320da51ff63|37296|91acc74e403fce3765916c28a2d3037cfbf3663de45cb54610df9f6d01593395|716626bca2a1137685d5b13c6160a98403b04ee3ae9382c05c42738e4c160328,a1e40ec9df69ce25c550374128253bb1fbddb0e479aebdca6f9de54b8b566bf6,eb517e0bd78929177ad9fea218c7bee0c4054675e79dee33c01f5666c087c6d8

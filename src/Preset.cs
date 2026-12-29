@@ -187,6 +187,7 @@ namespace DDFixTool
             step(U.R("улучшенная графика", "enhanced graphics"), delegate { RevertAssets(); });
             step(U.R("исправления игры", "game fixes"), delegate { RevertGfxFixes(); });
             step("div.exe", delegate { if (ExeSupported) ExeReset(); });   // whatever state the exe was in: the verified original (src/Install.cs)
+            step("div.exe 1.0.0.61", delegate { RestoreOldExe(); });   // a player who patched 61 -> 62 gets the own file back (src/ExePatch.cs)
             foreach (string oid in new string[] { "voice", "dusk", "smooth", "fps" }) FixOptOut(oid, true);   // "Revert all" is the player's decision: the defaults do not come back by themselves
             return fails;
         }

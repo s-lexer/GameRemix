@@ -147,7 +147,7 @@ namespace DDFixTool
         public string Word { get { return IsApplied ? "applied" : (IsOriginal ? "original" : (Unknown > 0 ? "unknown" : "mixed")); } }
     }
 
-    class AssetSets
+    partial class AssetSets
     {
         public readonly string GameDir, GameId, Root, Proc; public Action<string> Log = delegate { };
         AssetProgress prog = delegate { }; Func<bool> cancel = delegate { return false; }; string label = "";
@@ -354,7 +354,7 @@ namespace DDFixTool
             List<AssetManifest> l = new List<AssetManifest>(); note = ""; Offline = false;
             try
             {
-                string url = BaseUrl(GameId) + "catalog.txt"; CheckHost(url); string t = Net.GetString(url, 65536, 30000); bool head = false;
+                string url = BaseUrl(GameId) + "catalog.txt"; CheckHost(url); string t = Net.GetString(url, 65536, 12000); bool head = false;
                 foreach (string raw in t.TrimStart('﻿').Replace("\r\n", "\n").Split('\n'))
                 {
                     string ln = raw.Trim(); if (ln.Length == 0 || ln[0] == '#') continue;
@@ -367,8 +367,9 @@ namespace DDFixTool
             catch (Exception ex)
             {
                 Log("assets: catalog: " + ex.Message); l.Clear(); Offline = true;
-                note = U.R("Нет связи с сервером наборов — показаны ранее полученные. ", "The sets server is not reachable - showing what was fetched before. ") + ex.Message;
+                note = U.R("Нет связи с сервером наборов — показан сохранённый список. ", "The sets server is not reachable - showing the saved list. ") + ex.Message;
                 if (Directory.Exists(ManDir)) foreach (string f in Directory.GetFiles(ManDir, "*.txt")) { AssetManifest m = CachedManifest(Path.GetFileNameWithoutExtension(f)); if (m != null) l.Add(m); }
+                foreach (AssetManifest b in BuiltIn()) if (!l.Exists(delegate(AssetManifest x) { return x.Id == b.Id; })) l.Add(b);
                 return l;
             }
         }
@@ -488,8 +489,9 @@ namespace DDFixTool
                     Del(cf); string part = cf + ".part"; long before = doneDl; string nm = Path.GetFileName(f.Path);
                     Action<long, long> dp = delegate(long d, long t) { Say(U.R("Загрузка ", "Downloading ") + nm + " - " + Fmt(before + d) + " / " + Fmt(totalDl), before + d, totalDl); };
                     string alt = m.AltUrl(f);
-                    if (alt != null) { try { Net.DownloadResume(alt, part, f.CSize, cancel, dp); } catch (Exception ex) { if (cancel()) throw; Log("assets: alternative host failed (" + ex.Message + "), using the main one: " + nm); Net.DownloadResume(Resolve(m, f.Url), part, f.CSize, cancel, dp); } }
-                    else Net.DownloadResume(Resolve(m, f.Url), part, f.CSize, cancel, dp);
+                    try { Sources.Download(alt, Resolve(m, f.Url), part, f.CSize, cancel, dp, Log); }
+                    catch (CancelledEx) { throw; }
+                    catch (Exception ex) { throw new IOException(ex.Message + U.R("\r\n\r\nНе качается? Скачайте архив набора вручную и установите его: «Инструменты», «Установить из архива».", "\r\n\r\nCannot download? Get the set's archive by hand and install it: Tools, \"Install from archive\"."), ex); }
                     label = U.R("Проверка ", "Checking "); string got = Hash(part);
                     if (got != f.CSha) { Del(part); throw new IOException(U.R("Контрольная сумма скачанного файла не совпала, файл отброшен: ", "The checksum of the downloaded file does not match, it was discarded: ") + nm); }
                     File.Move(part, cf);

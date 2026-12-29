@@ -11,6 +11,9 @@ __pycache__/
 *.pyc
 .claude/
 
+# game code: made locally by tools/make_exe_delta.py
+games/divine-divinity/payload/
+
 # local tool state
 .codegraph/
 .cursor/

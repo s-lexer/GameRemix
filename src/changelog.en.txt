@@ -1,4 +1,8 @@
 ﻿# GameRemix change log. Important things only: new games, new features, milestones. Small fixes and corrections are not listed (AGENTS.md, item 13).
+## 1.0.40 - 2026-12-29
+- Russian Steam version 1.0.0.61: the Update button installs the 1.0.0.62 patch
+- Sets come from the site or from GitHub: the program switches on an error or a slow connection; archives can be downloaded by hand and installed without the server
+
 ## 1.0.39 - 2026-11-10
 - Divine Divinity from GOG: the program recognises the GOG build of div.exe 1.0.0.62, every fix works as on Steam
 

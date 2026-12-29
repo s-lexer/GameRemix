@@ -1,0 +1,19 @@
+OGF-ASSET-SET 1
+# built 2026-11-07 04:10 by shared/assets/build_asset_set.py
+id=items-hd
+alt=https://github.com/s-lexer/gameremix-assets/releases/download/items-hd-1.0.0/
+game=divine-divinity
+version=1.0.0
+kind=items
+name.ru=Предметы: Оригинал HD
+name.en=Items: Original HD
+desc.ru=Иконки предметов и оружия: чище и резче, рисунок тот же
+desc.en=Item and weapon icons: cleaner and sharper, same artwork
+layer=1
+preview=inv|previews/inv_itemsHD.jpg|600|350
+size.download=5901887
+size.installed=9520048
+file=static\imagelists\CPackedb.3c|1.0.0/static/imagelists/CPackedb.3c.gz|gzip|4462301|1b8518ffa455253ce27dbc5d7279a8edf15ba31083fad56f81a89818a907faa2|7475019|bcf155b83eebc6e2a588c38f7231c4d4079391e30cd06e4846e9c5933e5e99a8|23b14508f7b146885713cdfffe797d8f21e5132482aa82b085b2994d9d474255,40818cc994bc94cbdfc736e8b2181a888b09c08b2a0005df85a479fc2abf5f25,4f42da7a02d35c963ffb8e4547ccae23dc15265437a53d0e8ddbc26b18cd07ab
+file=static\imagelists\CPackedb.5c|1.0.0/static/imagelists/CPackedb.5c.gz|gzip|1433641|883a0971176c6abf6f3246f655604670290fad82262839160ab2ec9b878fc6e0|1955541|32e87d84546f2c8b5c83e74556628ed6248d8ad89ca83751537188a76bd62933|0e0a87057d09c81034fa363b808260f87a294c6f0ca85be44fdaf0afb5e72a2c,10d430a2311c7195027f20b7e3da2b5ddeffd90ecdeb3824bed391eb8a4ce7fe
+file=static\imagelists\CPackedi.3c|1.0.0/static/imagelists/CPackedi.3c.gz|gzip|4836|a3af8f9ba54c97893c101c85b79529d5fba4975be9ead0f41ea1ffb37601c6ee|74816|5fdd11ce3ed11596f0d8282e3af4c98d7d3f12590a7e645e50f93c3d4e9680e1|11db647975d0d08064b7657f8593db590438060371ad033f3bbb824fb4fe957b,149333e0c9b26e160038c81d6d9519fe0d31259751cabd0cafcae06fc6e0438d,66fa4696786820e0a6e442f33a0f22e933bc3b651d2099101cb65ba7f4ace181
+file=static\imagelists\CPackedi.5c|1.0.0/static/imagelists/CPackedi.5c.gz|gzip|1109|0c9a7ee0598418be661a398fa41a075cd79c68d978b9b27c820161925c5b96bf|14672|fe2aab5f72842c2bd7509bba6fbb14e48fc968468da8c3b7f46475332410e639|bea35137f845a08ae80f7f7023baf42206f59d64d8253a0d1de1596ab8bc5d80,ecbbfde85a06f720e520f475561e6abd2408b0502af8c30811745032080ff2ea
