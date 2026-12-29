@@ -4,7 +4,7 @@
 import os, re, sys, glob, hashlib, subprocess, urllib.request, uuid
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 ENV_FILE = os.environ.get('SIGN_ENV', r'D:\ARM\K-AutoAdmin\scripts\.env.deploy')
-OLD_EXE = r'C:\Program Files\Steam\steamapps\content\app_214170\depot_214174\div.exe'   # 1.0.0.61, for the patch tests
+OLD_EXE = os.path.join(ROOT, 'games', 'divine-divinity', 'payload', 'patch', 'div_1061.exe')   # 1.0.0.61 (game code, never committed), for the patch tests
 SSH = ['-i', os.path.expanduser('~/.ssh/gameremix_ubuntu')]
 HOST, DIR, URL = 'root@10.0.40.100', '/var/www/gameremix/dl', 'https://gameremix.pro/dl/'
 
